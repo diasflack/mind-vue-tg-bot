@@ -72,6 +72,9 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
         [InlineKeyboardButton("📝 Добавление данных", callback_data=f"{HELP_PREFIX}data_entry")],
         [InlineKeyboardButton("📊 Аналитика и визуализация", callback_data=f"{HELP_PREFIX}analytics")],
+        [InlineKeyboardButton("📋 Опросы", callback_data=f"{HELP_PREFIX}surveys")],
+        [InlineKeyboardButton("💭 Впечатления", callback_data=f"{HELP_PREFIX}impressions")],
+        [InlineKeyboardButton("📤 Экспорт данных", callback_data=f"{HELP_PREFIX}export")],
         [InlineKeyboardButton("🗂️ Управление данными", callback_data=f"{HELP_PREFIX}data_management")],
         [InlineKeyboardButton("🔄 Обмен данными", callback_data=f"{HELP_PREFIX}sharing")],
         [InlineKeyboardButton("⚙️ Настройки", callback_data=f"{HELP_PREFIX}settings")],
@@ -118,6 +121,9 @@ async def handle_help_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         keyboard = [
             [InlineKeyboardButton("📝 Добавление данных", callback_data=f"{HELP_PREFIX}data_entry")],
             [InlineKeyboardButton("📊 Аналитика и визуализация", callback_data=f"{HELP_PREFIX}analytics")],
+            [InlineKeyboardButton("📋 Опросы", callback_data=f"{HELP_PREFIX}surveys")],
+            [InlineKeyboardButton("💭 Впечатления", callback_data=f"{HELP_PREFIX}impressions")],
+            [InlineKeyboardButton("📤 Экспорт данных", callback_data=f"{HELP_PREFIX}export")],
             [InlineKeyboardButton("🗂️ Управление данными", callback_data=f"{HELP_PREFIX}data_management")],
             [InlineKeyboardButton("🔄 Обмен данными", callback_data=f"{HELP_PREFIX}sharing")],
             [InlineKeyboardButton("⚙️ Настройки", callback_data=f"{HELP_PREFIX}settings")],
@@ -162,11 +168,16 @@ async def handle_help_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         elif action == "analytics":
             category_text = (
                 "📊 Аналитика и визуализация\n\n"
-                "• /stats - показать статистику по вашим записям\n"
-                "• /visualize - построить различные графики на основе ваших данных\n"
-                "• /analytics - выявить паттерны и зависимости в ваших данных\n"
+                "*Основная аналитика:*\n"
+                "• /stats - статистика по записям настроения\n"
+                "• /visualize - построить графики\n"
+                "• /analytics - выявить паттерны и зависимости\n"
                 "• /recent - показать последние записи\n\n"
-                "Для получения наиболее точного анализа рекомендуется иметь не менее 7 записей."
+                "*Расширенная аналитика:*\n"
+                "• /combined_analytics [период] - объединенная аналитика настроений, впечатлений и опросов\n"
+                "• /impression_analytics [опции] - детальная аналитика впечатлений\n"
+                "• /survey_stats <название> - статистика по конкретному опросу\n\n"
+                "Для точного анализа рекомендуется иметь не менее 7 записей."
             )
         elif action == "data_management":
             category_text = (
@@ -187,30 +198,85 @@ async def handle_help_callback(update: Update, context: ContextTypes.DEFAULT_TYP
         elif action == "settings":
             category_text = (
                 "⚙️ Настройки\n\n"
+                "*Уведомления о настроении:*\n"
                 "• /notify HH:MM - настроить ежедневные уведомления в указанное время\n"
                 "• /cancel_notify - отключить уведомления\n\n"
+                "*Напоминания об опросах:*\n"
+                "• /survey_reminders - управление напоминаниями\n"
+                "• /set_reminder <название> <время> - установить напоминание\n"
+                "• /remove_reminder <название> - удалить напоминание\n\n"
                 "Формат времени: часы:минуты в 24-часовом формате, например, 09:00 или 21:30."
+            )
+        elif action == "surveys":
+            category_text = (
+                "📋 Опросы\n\n"
+                "*Работа с опросами:*\n"
+                "• /surveys - список доступных опросов\n"
+                "• /my_surveys - мои созданные опросы\n"
+                "• /create_survey - создать новый опрос\n"
+                "• /survey_stats <название> - статистика по опросу\n\n"
+                "*Избранные опросы (быстрый доступ):*\n"
+                "• /favorites - показать избранные опросы\n"
+                "• /add_favorite <название> - добавить опрос в избранное\n"
+                "• /remove_favorite <название> - удалить из избранного\n\n"
+                "*Управление:*\n"
+                "• /edit_survey <название> - редактировать опрос\n"
+                "• /delete_survey <название> - удалить опрос\n"
+                "• /activate_survey <название> - активировать опрос\n"
+                "• /deactivate_survey <название> - деактивировать опрос"
+            )
+        elif action == "impressions":
+            category_text = (
+                "💭 Впечатления\n\n"
+                "*Просмотр впечатлений:*\n"
+                "• /impressions - сегодняшние впечатления\n"
+                "• /impressions_history - история всех впечатлений\n"
+                "• /add_impression - добавить новое впечатление\n\n"
+                "*Аналитика:*\n"
+                "• /impression_analytics [опции] - подробная аналитика\n"
+                "  Опции: --period N, --category <тип>, --detailed\n\n"
+                "*Связывание с записями:*\n"
+                "• /link_impression <id> - привязать впечатление к записи\n"
+                "• /unlink_impression <id> - отвязать впечатление\n\n"
+                "Связанные впечатления автоматически отображаются в /recent."
+            )
+        elif action == "export":
+            category_text = (
+                "📤 Экспорт данных\n\n"
+                "*Экспорт впечатлений:*\n"
+                "• /export_impressions [csv|json] - экспорт всех впечатлений\n"
+                "  Опции: --from YYYY-MM-DD, --to YYYY-MM-DD\n\n"
+                "*Экспорт ответов опросов:*\n"
+                "• /export_survey <название> [csv|json] - экспорт ответов конкретного опроса\n"
+                "  Опции: --from YYYY-MM-DD, --to YYYY-MM-DD\n\n"
+                "*Полный экспорт:*\n"
+                "• /export_all - экспорт всех данных (впечатления + опросы) в ZIP-архиве\n\n"
+                "Форматы: CSV (таблицы) или JSON (программный доступ)."
             )
         elif action == "all":
             category_text = (
                 "📋 Полный список команд\n\n"
-                "• /start - начать работу с ботом\n"
-                "• /help - показать это сообщение\n"
-                "• /add - добавить новую запись за сегодня\n"
-                "• /add_date - добавить запись за другую дату\n"
-                "• /cancel - отменить текущую операцию или диалог\n"
-                "• /stats - показать статистику\n"
-                "• /visualize - построить графики\n"
-                "• /analytics - выявить паттерны и закономерности\n"
-                "• /download - скачать дневник в CSV\n"
-                "• /import - импортировать из CSV\n"
-                "• /delete - удалить записи\n"
-                "• /send - отправить дневник другому\n"
-                "• /view_shared - просмотреть полученный дневник\n"
-                "• /id - показать ваш ID\n"
-                "• /notify HH:MM - настроить уведомления\n"
-                "• /cancel_notify - отключить уведомления\n"
-                "• /recent - показать последние записи"
+                "*Основные:*\n"
+                "/start /help /cancel /id /recent\n\n"
+                "*Записи настроения:*\n"
+                "/add /add_date /stats /delete\n\n"
+                "*Аналитика:*\n"
+                "/visualize /analytics /combined_analytics\n\n"
+                "*Опросы:*\n"
+                "/surveys /my_surveys /create_survey /survey_stats\n"
+                "/favorites /add_favorite /remove_favorite\n"
+                "/edit_survey /delete_survey /activate_survey /deactivate_survey\n\n"
+                "*Впечатления:*\n"
+                "/impressions /impressions_history /add_impression\n"
+                "/impression_analytics /link_impression /unlink_impression\n\n"
+                "*Экспорт:*\n"
+                "/export_impressions /export_survey /export_all\n\n"
+                "*Уведомления:*\n"
+                "/notify /cancel_notify /survey_reminders\n"
+                "/set_reminder /remove_reminder\n\n"
+                "*Обмен данными:*\n"
+                "/download /import /send /view_shared\n\n"
+                "Используйте /help и выберите категорию для подробной информации."
             )
         else:
             category_text = "Неизвестная категория. Пожалуйста, выберите из предложенных."
@@ -310,6 +376,16 @@ async def recent_entries(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
+    # Обогащаем записи привязанными впечатлениями
+    try:
+        from src.data.storage import _get_db_connection
+        from src.utils.formatters import enrich_entries_with_impressions
+
+        conn = _get_db_connection()
+        entries = enrich_entries_with_impressions(entries, chat_id, conn)
+    except Exception as e:
+        logger.warning(f"Не удалось обогатить записи впечатлениями: {e}")
+
     # Форматирование и отправка списка последних записей
     formatted_entries = format_entry_list(entries)
 
@@ -324,25 +400,66 @@ async def setup_commands(application):
     Устанавливает список команд для меню бота.
     """
     commands = [
+        # Основные команды
         BotCommand("start", "Начать работу с ботом"),
         BotCommand("help", "Показать справку"),
         BotCommand("add", "Добавить новую запись"),
         BotCommand("cancel", "Отменить активную команду"),
-        BotCommand("stats", "Показать статистику"),
+
+        # Записи настроения
         BotCommand("recent", "Показать последние записи"),
+        BotCommand("stats", "Показать статистику"),
+        BotCommand("delete", "Удалить записи"),
+
+        # Визуализация и аналитика
         BotCommand("visualize", "Построить графики"),
         BotCommand("analytics", "Выявить паттерны"),
-        BotCommand("download", "Скачать дневник в CSV"),
-        BotCommand("delete", "Удалить записи"),
+        BotCommand("combined_analytics", "Объединенная аналитика"),
+
+        # Опросы
+        BotCommand("surveys", "Доступные опросы"),
+        BotCommand("my_surveys", "Мои опросы"),
+        BotCommand("create_survey", "Создать опрос"),
+        BotCommand("survey_stats", "Статистика опроса"),
+
+        # Избранные опросы (Phase 5.3)
+        BotCommand("favorites", "Избранные опросы"),
+        BotCommand("add_favorite", "Добавить в избранное"),
+        BotCommand("remove_favorite", "Удалить из избранного"),
+
+        # Напоминания об опросах (Phase 5.2)
+        BotCommand("survey_reminders", "Напоминания об опросах"),
+        BotCommand("set_reminder", "Установить напоминание"),
+        BotCommand("remove_reminder", "Удалить напоминание"),
+
+        # Впечатления
+        BotCommand("impressions", "Сегодняшние впечатления"),
+        BotCommand("impressions_history", "История впечатлений"),
+        BotCommand("add_impression", "Добавить впечатление"),
+        BotCommand("impression_analytics", "Аналитика впечатлений"),
+
+        # Связывание впечатлений (Phase 5.1)
+        BotCommand("link_impression", "Привязать впечатление"),
+        BotCommand("unlink_impression", "Отвязать впечатление"),
+
+        # Экспорт данных (Phase 5.4)
+        BotCommand("export_impressions", "Экспорт впечатлений"),
+        BotCommand("export_survey", "Экспорт ответов опроса"),
+        BotCommand("export_all", "Экспорт всех данных"),
+
+        # Уведомления
         BotCommand("notify", "Настроить уведомления"),
         BotCommand("cancel_notify", "Отключить уведомления"),
+
+        # Прочее
+        BotCommand("download", "Скачать дневник в CSV"),
         BotCommand("id", "Показать ваш ID"),
         BotCommand("send", "Отправить дневник другому"),
         BotCommand("view_shared", "Просмотреть полученный дневник")
     ]
 
     await application.bot.set_my_commands(commands)
-    logger.info("Установлены команды для меню бота")
+    logger.info(f"Установлено {len(commands)} команд для меню бота")
 
 
 async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
